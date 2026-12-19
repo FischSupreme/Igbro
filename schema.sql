@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS invites (
+  key_hash TEXT PRIMARY KEY NOT NULL,
+  issued_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  redeemed_at TIMESTAMPTZ,
+  member_hash TEXT UNIQUE,
+  CHECK ((redeemed_at IS NULL AND member_hash IS NULL) OR (redeemed_at IS NOT NULL AND member_hash IS NOT NULL))
+);

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Munch AI memberships</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:#fdf4ff;background:#120f24;min-height:100dvh;color-scheme:dark}body:before{content:"";position:fixed;inset:0;z-index:-2;background:linear-gradient(180deg,#191733 2%,#5e3a82 40%,#e16e89 69%,#f9b68d 71%,#48365f 72%,#151225 100%)}body:after{content:"";position:fixed;z-index:-1;left:calc(50% - 110px);top:calc(54% - 110px);width:220px;height:220px;border-radius:50%;background:#ffe5a2;box-shadow:0 0 90px #ffd38b77;animation:glow 4s ease-in-out infinite alternate}@keyframes glow{to{box-shadow:0 0 120px #ffd38b99}}button,input{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;transition:transform .18s,background .18s}button:hover{transform:translateY(-2px)}button:disabled{cursor:wait;opacity:.6}button:focus-visible,input:focus-visible{outline:2px solid #ffd6a8;outline-offset:4px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:24px 4vw}.brand{font:italic bold 26px Georgia,serif}.brand b{color:#ffd6a8}.pill{font-size:13px;border:1px solid #ffdfd644;border-radius:25px;background:#181229ac;padding:8px 13px}.welcome{position:absolute;bottom:12vh;left:50%;transform:translateX(-50%);width:min(620px,91%);text-align:center;text-shadow:0 3px 15px #190e25}.welcome h1{font-size:clamp(32px,6vw,58px);letter-spacing:-2px;line-height:1.1;margin-bottom:10px}.muted{color:#cdbedb;font-size:14px}.open{position:fixed;bottom:24px;right:24px;background:#ffd5aa;color:#2e192b;font-weight:700;box-shadow:0 8px 40px #120a3790}dialog{width:min(760px,94vw);max-height:94dvh;border:1px solid #ffe1eb45;border-radius:26px;color:#fff4f8;padding:26px;background:linear-gradient(130deg,#301f42,#191429);box-shadow:0 20px 100px #05030ab0}dialog[open]{animation:rise .3s ease-out}@keyframes rise{from{opacity:0;transform:translateY(15px)}}dialog::backdrop{background:#0b071bb0;backdrop-filter:blur(12px)}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.heading h2{font-size:26px;letter-spacing:-.8px;margin:0}.close{background:transparent;color:#fbe4e2;font-size:22px;padding:5px 12px}.plans{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:24px 0}.plan{padding:20px;background:#171427;border:1px solid #c8b2db30;border-radius:18px;min-width:0}.plan.pro{background:linear-gradient(150deg,#55354b,#2a203c);border-color:#ffd1a988}.plan h3{font-size:21px;margin:2px 0}.price{font-size:32px;font-weight:700;margin:10px 0 3px;color:#ffd6af}.plan p{margin:3px 0;color:#d4c6df;font-size:13px}.plan ul{list-style:none;padding:0;margin:22px 0 0}.plan li{display:flex;align-items:baseline;gap:10px;font-size:14px;margin:12px 0}.yes{color:#b0f5cb;font-weight:700}.no{color:#e0acce}.redeem{background:#100e20;border:1px solid #fae8ff22;padding:16px;border-radius:17px}.row{display:flex;gap:10px;margin-top:9px;align-items:center}input{width:100%;min-width:0;border-radius:11px;border:1px solid #fad5fa35;background:#221a32;color:#fff;padding:12px}.primary{background:#ffd3aa;color:#2e192b;font-weight:700;white-space:nowrap}.message{font-size:14px;margin:9px 0 0;color:#ffbcaa}.status{margin:7px 0;font-size:13px;color:#e5d8f0}.small{font-size:12px;color:#cebed5}#forget{background:none;color:#ddd1e8;padding:4px 0;text-decoration:underline;font-size:12px;margin-top:8px}#forget[hidden]{display:none}footer{font-size:11px;color:#b9add1;position:fixed;bottom:28px;left:24px}@media(max-width:580px){dialog{padding:18px}.plans{gap:9px}.plan{padding:13px}.plan li{font-size:12px;gap:5px}.price{font-size:24px}.row{flex-direction:column;align-items:stretch}.top{padding:18px}.open{bottom:18px;right:18px}footer{max-width:50%;bottom:18px}.welcome{bottom:15vh}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body><header class="top"><span class="brand"><b>☀</b> Munch AI</span><span class="pill" id="badge">Free membership</span></header>
+<section class="welcome"><h1>Make it yours.</h1><p>Explore membership options and redeem an invitation.</p></section>
+<footer>Membership preview · No payments or accounts</footer><button id="pricing" class="open">Pricing</button>
+<dialog id="dialog"><div class="heading"><h2>Choose your plan</h2><button type="button" class="close" id="close" aria-label="Close">×</button></div><p class="muted">No payments. Pro access is granted by an invitation key.</p>
+<div class="plans">
+<section class="plan"><h3>Free Plan</h3><div class="price">$0</div><p>Proposed features</p><ul><li><span class="yes">✓</span> 3 images per request</li><li><span class="no">✕</span> Advanced thinking</li><li><span class="no">✕</span> Longer code</li><li><span class="no">✕</span> 5 images per request</li><li><span class="yes">✓</span> 2 hours/day</li><li><span class="no">✕</span> Longer prompts</li></ul></section>
+<section class="plan pro"><h3>Pro Plan</h3><div class="price">Invite only</div><p>Proposed features</p><ul><li><span class="yes">✓</span> 5 images per request</li><li><span class="yes">✓</span> Advanced thinking</li><li><span class="yes">✓</span> Longer code</li><li><span class="yes">✓</span> Image attachments</li><li><span class="yes">✓</span> 5 hours/day</li><li><span class="yes">✓</span> Longer prompts</li></ul></section>
+</div>
+<p class="small">The comparison is a plan design preview. Chat features and time limits are not connected to an AI service in this package.</p>
+<form id="redeem" class="redeem"><label for="key"><b>Redeem membership key</b></label><div class="row"><input id="key" required placeholder="MUNCH-…" autocomplete="off" spellcheck="false"><button class="primary" id="submit" type="submit">Activate Pro</button></div><p class="message" id="message" role="status"></p><button type="button" id="forget" hidden>Forget membership on this device</button></form>
+<p class="status" id="connection"></p></dialog>
+<script>
+const $=id=>document.getElementById(id), url=location.protocol==='file:'?'':location.origin;
+const storageKey='munch.membership.session.v1';let session='';
+try{session=localStorage.getItem(storageKey)||''}catch{}
+function plan(p){$('badge').textContent=p==='pro'?'Pro membership':'Free membership';$('forget').hidden=!session}
+function status(text){$('connection').textContent=text}
+async function refresh(){
+ if(!url){status('Preview only — configure the backend URL to activate keys.');return}
+ if(!session){plan('free');status('Ready to redeem.');return}
+ try{
+  const res=await fetch(url.replace(/\/$/,'')+'/status',{headers:{Authorization:'Bearer '+session}});
+  if(!res.ok)throw Error();
+  const data=await res.json();plan(data.plan);status(data.plan==='pro'?'Membership verified.':'Membership not recognized.');
+ }catch{$('badge').textContent='Membership unverified';status('Backend unavailable. Your saved key has not been removed.')}
+}
+$('pricing').onclick=()=>{$('dialog').showModal();refresh()};$('close').onclick=()=>$('dialog').close();
+$('redeem').onsubmit=async e=>{
+ e.preventDefault();$('message').textContent='';
+ if(!url){$('message').textContent='Backend URL is not configured yet.';return}
+ if(session){$('message').textContent='A membership is already stored on this device.';return}
+ $('submit').disabled=true;
+ try{
+  const res=await fetch(url.replace(/\/$/,'')+'/redeem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:$('key').value.trim()})});
+  const data=await res.json();if(!res.ok)throw Error(data.error||'Could not redeem.');
+  session=data.session;
+  try{localStorage.setItem(storageKey,session)}catch{$('message').textContent='Activated for this session only. Browser storage is unavailable.'}
+  $('key').value='';plan(data.plan);status('Membership verified.');if(!$('message').textContent)$('message').textContent='Pro activated. This invite can no longer be redeemed.';
+ }catch(e){$('message').textContent=e.message||'Could not connect to backend.'}
+ finally{$('submit').disabled=false}
+};
+$('forget').onclick=()=>{
+ if(!confirm('Forgetting this membership does not restore the used invitation. Continue?'))return;
+ session='';try{localStorage.removeItem(storageKey)}catch{}plan('free');$('message').textContent='Local membership removed.';status('Ready to redeem.');
+};
+refresh();
+</script></body></html>
