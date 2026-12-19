@@ -1,35 +1,48 @@
-import assert from 'node:assert/strict';
 import {test} from 'node:test';
+import assert from 'node:assert/strict';
 import {PGlite} from '@electric-sql/pglite';
 import {makeServer} from './server.mjs';
-import {mkdtemp,rm} from 'node:fs/promises';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
-const owner='a'.repeat(64);
-const listen=server=>new Promise(resolve=>server.listen(0,'127.0.0.1',()=>resolve('http://127.0.0.1:'+server.address().port)));
-const close=server=>new Promise(resolve=>server.close(resolve));
-test('HTTP membership issuance, concurrent redemption and database persistence',async()=>{
- const directory=await mkdtemp(join(tmpdir(),'munch-test-'));
- let db,server,base;
+test('membership, plan enforcement, minute limits and reset',async()=>{
+ const db=new PGlite();let now=Date.parse('2026-12-19T01:00:00Z');
+ const server=await makeServer({db,ownerSecret:'a'.repeat(64),secure:false,clock:()=>now});
+ await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+ async function req(path,data, cookie='',secret=''){const res=await fetch(base+path,{method:data===undefined?'GET':'POST',headers:{...(data===undefined?{}:{'Content-Type':'application/json'}),...(cookie?{Cookie:cookie}:{}),...(secret?{Authorization:'Bearer '+secret}:{})},...(data===undefined?{}:{body:JSON.stringify(data)})});return {status:res.status,json:await res.json(),cookie:res.headers.get('set-cookie')?.split(';')[0]}}
  try{
-  db=new PGlite(directory);
-  server=await makeServer({db,ownerSecret:owner});base=await listen(server);
-  const request=(path,{method='GET',token,body}={})=>fetch(base+path,{method,headers:{...(token?{Authorization:'Bearer '+token}:{}),...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{})});
-  assert.equal((await request('/')).status,200);
-  assert.equal((await request('/health')).status,200);
-  assert.equal((await request('/admin/issue',{method:'POST'})).status,401);
-  assert.equal((await request('/admin/issue',{method:'POST',token:'b'.repeat(64)})).status,401);
-  const issue=await request('/admin/issue',{method:'POST',token:owner});assert.equal(issue.status,201);
-  const {key}=await issue.json();assert.match(key,/^MUNCH-[a-f0-9]{64}$/);
-  const attempts=await Promise.all([request('/redeem',{method:'POST',body:{key}}),request('/redeem',{method:'POST',body:{key}})]);
-  assert.deepEqual(attempts.map(x=>x.status).sort(),[200,409]);
-  const {session}=await attempts.find(x=>x.status===200).json();
-  assert.equal((await (await request('/status',{token:session})).json()).plan,'pro');
-  await close(server);server=null;await db.close();db=null;
-  db=new PGlite(directory);server=await makeServer({db,ownerSecret:owner});base=await listen(server);
-  assert.equal((await request('/redeem',{method:'POST',body:{key}})).status,409);
-  assert.equal((await (await request('/status',{token:session})).json()).plan,'pro');
-  const {rows}=await db.query('SELECT key_hash,member_hash FROM invites');
-  assert.equal(rows.length,1);assert.notEqual(rows[0].key_hash,key);assert.notEqual(rows[0].member_hash,session);
- }finally{if(server)await close(server);if(db)await db.close();await rm(directory,{recursive:true,force:true})}
+  const free=await req('/status');assert.equal(free.json.plan,'free');const a=free.cookie;
+  const b=(await req('/status')).cookie;
+  const ask={prompt:'HTML lesson',images:[],advanced:false,longCode:false};
+  const basic=await req('/chat',ask,a);assert.equal(basic.status,200);assert.ok(basic.json.answer.code);
+  assert.equal((await req('/chat',{...ask,advanced:true},a)).status,403);
+  assert.equal((await req('/chat',{...ask,longCode:true},a)).status,403);
+  assert.equal((await req('/chat',{...ask,prompt:'x'.repeat(2001)},a)).status,400);
+  const image='data:image/png;base64,AAAA';
+  assert.equal((await req('/chat',{...ask,images:Array(4).fill(image)},a)).status,400);
+  assert.equal((await req('/admin/issue',{})).status,401);
+  const {key}= (await req('/admin/issue',{},'', 'a'.repeat(64))).json;
+  const results=await Promise.all([req('/redeem',{key},a),req('/redeem',{key},b)]);
+  assert.deepEqual(results.map(r=>r.status).sort(),[200,409]);
+  const pro=results[0].status===200?a:b, other=pro===a?b:a;
+  assert.equal((await req('/status',undefined,pro)).json.plan,'pro');
+  assert.equal((await req('/status',undefined,other)).json.plan,'free');
+  assert.equal((await req('/redeem',{key},other)).status,409);
+  const extended=await req('/chat',{...ask,images:Array(5).fill(image),advanced:true,longCode:true},pro);
+  assert.equal(extended.status,200);assert.ok(extended.json.answer.code.length>basic.json.answer.code.length);assert.match(extended.json.answer.text,/Reasoning checklist/);
+  assert.equal((await req('/chat',{...ask,images:Array(6).fill(image)},pro)).status,400);
+  // Set both usage rows near their respective caps to test server enforcement.
+  await db.query('UPDATE munch_usage SET minutes=119 WHERE browser_hash NOT IN (SELECT member_hash FROM invites WHERE member_hash IS NOT NULL)');
+  // create a usage row for whichever browser lost the redemption race
+  await req('/activity',{},other);
+  await db.query('UPDATE munch_usage SET minutes=119 WHERE browser_hash NOT IN (SELECT member_hash FROM invites WHERE member_hash IS NOT NULL)');
+  await db.query('UPDATE munch_usage SET minutes=299 WHERE browser_hash IN (SELECT member_hash FROM invites WHERE member_hash IS NOT NULL)');
+  now+=60000;
+  assert.equal((await req('/activity',{},other)).json.used,120);
+  assert.equal((await req('/activity',{},pro)).json.used,300);
+  assert.equal((await req('/activity',{},pro)).json.used,300);
+  now+=60000;
+  assert.equal((await req('/chat',ask,other)).status,429);
+  assert.equal((await req('/chat',ask,pro)).status,429);
+  now+=86400000;
+  assert.equal((await req('/chat',ask,pro)).json.used,1);
+  assert.equal((await req('/status')).json.plan,'free');
+ }finally{await new Promise(r=>server.close(r));await db.close()}
 });
